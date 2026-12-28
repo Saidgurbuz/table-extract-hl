@@ -1,39 +1,43 @@
-# Six tables, ten predictions each
+# Eight selected tables, ten predictions each
 
-The diagrams show logical rows, columns and merged rectangles. Equal spacing makes two grids comparable even when one method returns HTML and another returns boxes. The crop shows what the models saw. Green rectangles match the annotation exactly. Orange rectangles are extra spans, including ones with a wrong size or starting cell. A missing merge leaves ordinary grid lines where a single cell should be.
+The crop shows what the models saw. The grids use equal row and column spacing to show logical structure. Green rectangles match the annotation. Filled orange rectangles are extra or misplaced merges. When the dimensions agree, an orange line marks an unnecessary divider through a missed merge that was split into ordinary cells.
 
-The cases were **chosen after scoring** to show disagreements. For accuracy estimates, use the [full comparison](../../docs/metrics.md).
+We chose these examples **after scoring** to show where a small program gets close, including a case where the larger one loses. Use the [complete comparison](../../docs/metrics.md) to estimate accuracy.
 
-## Selected from the held-out SynthTabNet test sample
+[![Both compact methods find 16 rows and 15 columns. The larger one recovers 15 merges. The smaller one misses a single vertical merge in the first column.](s440/comparison.png)](s440/all.png)
 
-| Table | What to look for | More detail |
-| --- | --- | --- |
-| [Four rows by three columns](s76/comparison.png) | One large cell in the lower right. HL 16 KB and SLANet Plus recover it. TableFormer Accurate produces four horizontal spans there. HL 1 KB predicts 24 rows instead of seven. | [All ten](s76/all.png) · [Input](s76/input.png) · [Data](s76/predictions.json) |
-| [Twelve merges in 996 bytes](s551/comparison.png) | Both compact programs recover all 100 cells. The layout includes a five-row label, a 2 × 2 block and two consecutive four-column spans. | [All ten](s551/all.png) · [Input](s551/input.png) · [Data](s551/predictions.json) |
-| [99% similarity, one merge missing](s197/comparison.png) | HL 16 KB splits the first grouped heading. Its GriTS-Top rounds to 99%. TableFormer Fast and Accurate and English mobile SLANet recover both headings. | [All ten](s197/all.png) · [Input](s197/input.png) · [Data](s197/predictions.json) |
-
-[![Comparison of a 7 by 7 table with a merged block in the lower right](s76/comparison.png)](s76/all.png)
-
-The index on the image is the one-based position in our screened test sample. Each input is an adapted grayscale image from [IBM SynthTabNet](https://github.com/IBM/SynthTabNet) via the [IBM Research Deep Search team's OTSL conversion](https://huggingface.co/datasets/docling-project/SynthTabNet_OTSL/tree/3c8eeb05a11261fa6ed2864aa079ac62e6cd8333). The source data are provided under the [Community Data License Agreement – Permissive, Version 1.0](https://github.com/IBM/SynthTabNet/blob/main/LICENSE.md). The diagrams show the corresponding logical annotations, which discard text and cell roles, together with the predictions. Each graphic retains the attribution.
-
-## Selected from the simulated scans
-
-These drawings are separate from the benchmark. Each scan uses a small rotation, Gaussian blur, additive noise and JPEG compression. The same final grayscale image went to every predictor. The diagrams use the original drawing's logical layout.
+## Six held-out SynthTabNet examples
 
 | Table | What to look for | More detail |
 | --- | --- | --- |
-| [A single horizontal rule](sites-scan/comparison.png) | Three labels in the first column each cover two rows. HL 16 KB and both SLANet variants get all three. TableFormer Accurate gets the dimensions and misses all three spans. | [All ten](sites-scan/all.png) · [Input](sites-scan/input.png) · [Data](sites-scan/predictions.json) |
-| [Two square merges](scan-07/comparison.png) | Two 2 × 2 cells sit next to a seven-column heading in a tilted, shaded table. HL 16 KB and English mobile SLANet recover the whole layout. | [All ten](scan-07/all.png) · [Input](scan-07/input.png) · [Data](scan-07/predictions.json) |
-| [No rules](scan-14/comparison.png) | HL 16 KB loses a row and HL 1 KB sees only six of 15. TableFormer Accurate is the only one of the ten to recover the whole grid. | [All ten](scan-14/all.png) · [Input](scan-14/input.png) · [Data](scan-14/predictions.json) |
+| [Fifteen merges](s440/comparison.png) | Both programs recover a 2 × 10 rectangle. HL 16 KB recovers all 15 merges. HL 1 KB misses the first-column span over rows 12 and 13, for 99.58% GriTS-Top. | [All ten](s440/all.png) · [Input](s440/input.png) · [Data](s440/predictions.json) |
+| [One 6 × 5 block](s686/comparison.png) | The large block survives in both programs. A two-row label in the fifth column accounts for the only difference. | [All ten](s686/all.png) · [Input](s686/input.png) · [Data](s686/predictions.json) |
+| [One 5 × 3 block](s599/comparison.png) | A dense 15 × 14 layout has 14 merges. HL 1 KB finds 13 and HL 16 KB recovers all of them. | [All ten](s599/all.png) · [Input](s599/input.png) · [Data](s599/predictions.json) |
+| [No vertical rules](s464/comparison.png) | A two-column heading is the only merge. HL 16 KB and TableFormer Accurate recover it. HL 1 KB gets both counts but splits that heading. | [All ten](s464/all.png) · [Input](s464/input.png) · [Data](s464/predictions.json) |
+| [Five rows](s521/comparison.png) | HL 1 KB finds the 2 × 2 cell and misses one vertical merge. HL 16 KB recovers both. | [All ten](s521/all.png) · [Input](s521/input.png) · [Data](s521/predictions.json) |
+| [Twelve merges in 996 bytes](s551/comparison.png) | Both compact programs recover all 100 cells, including a five-row label and two consecutive four-column spans. | [All ten](s551/all.png) · [Input](s551/input.png) · [Data](s551/predictions.json) |
 
-The [illustration results](illustrations.csv) include all 44 distinct images tried, including variants of the same drawings. One clean drawing appeared twice and is counted once. A one means exact, a zero means any error. The ten columns use the same adapters as the [benchmark](../../docs/comparison.md). These examples are useful for diagnosis and do not represent a random table population.
+The index on each graphic is the one-based position in our screened test sample. Inputs are grayscale adaptations from [IBM SynthTabNet](https://github.com/IBM/SynthTabNet) via the [IBM Research Deep Search team's OTSL conversion](https://huggingface.co/datasets/docling-project/SynthTabNet_OTSL/tree/3c8eeb05a11261fa6ed2864aa079ac62e6cd8333). The [Community Data License Agreement – Permissive, Version 1.0](https://github.com/IBM/SynthTabNet/blob/main/LICENSE.md) applies to the source data. The diagrams show logical annotations without text or roles, together with the predictions. Attribution and source information are also embedded in the comparison PNGs. When a platform removes metadata, keep this credit with the figures.
+
+> Grayscale example adapted from IBM SynthTabNet via IBM Research Deep Search, CDLA-Permissive-1.0. https://github.com/IBM/SynthTabNet
+
+## Two original illustrations
+
+These drawings are outside the benchmark. The scan uses a small rotation, Gaussian blur, additive noise and JPEG compression. The other example uses JPEG compression alone. Every predictor saw the same final image.
+
+| Table | What to look for | More detail |
+| --- | --- | --- |
+| [Tilted scan](scan-15/comparison.png) | HL 16 KB and English mobile SLANet recover both column groups and both vertical spans. HL 1 KB joins the adjacent labels in the first column. | [All ten](scan-15/all.png) · [Input](scan-15/input.png) · [Data](scan-15/predictions.json) |
+| [A win for 996 bytes](regions-jpeg/comparison.png) | The smaller program and TableFormer Accurate recover all eight merges. HL 16 KB gets the shape and recovers four. | [All ten](regions-jpeg/all.png) · [Input](regions-jpeg/input.png) · [Data](regions-jpeg/predictions.json) |
+
+The [illustration results](illustrations.csv) include all 44 distinct images tried, including variants of the same drawings. One clean drawing appeared twice and is counted once. A one means exact, a zero means any error. The columns use the same adapters as the [benchmark](../../docs/comparison.md). These examples illustrate behavior and do not represent a random table population.
 
 ## Check an example
 
 From the repository root, run
 
 ```bash
-uv run --extra images table-extract-hl demo/cases/sites-scan/input.png --model hl16k --overlay labels.svg
+uv run --extra images table-extract-hl demo/cases/s440/input.png --model hl16k --overlay labels.svg
 uv run --extra demo python -m demo.cases
 ```
 

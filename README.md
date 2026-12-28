@@ -92,7 +92,7 @@ Run the checks with `uv run --extra images python -m unittest discover -s tests 
 
 ## Explore the trade-offs
 
-[Six visual comparisons](demo/cases/README.md) show each crop, its annotated layout and predictions from ten models. Start with [one large 4 × 3 cell](demo/cases/s76/comparison.png), [a tilted table with one rule](demo/cases/sites-scan/comparison.png) or [a heading we missed](demo/cases/s197/comparison.png). These are selected disagreements. Three are held-out examples and three are original simulated scans.
+[Eight selected comparisons](demo/cases/README.md) show each input, the annotated grid and predictions from ten models. Start with [15 merged cells](demo/cases/s440/comparison.png), [a tilted table with a split header](demo/cases/scan-15/comparison.png) or [a case where 996 bytes do better](demo/cases/regions-jpeg/comparison.png). Six are held-out SynthTabNet examples and two are original illustrations with simulated degradation.
 
 Open [demo/inspect.html](demo/inspect.html) locally in your browser after cloning. Choose one of twelve original drawings, including a borderless table, a two-axis span and a noisy scan. Switch between four programs and three TableFormer checkpoints. The viewer contains precomputed predictions and works offline. The drawings illustrate behavior and are separate from the benchmark.
 

@@ -119,7 +119,7 @@ class TestExtract(unittest.TestCase):
         from demo.cases import OUT, verify
 
         cases = sorted(OUT.glob("*/predictions.json"))
-        self.assertEqual(len(cases), 6)
+        self.assertEqual(len(cases), 8)
         for file in cases:
             with self.subTest(case=file.parent.name):
                 verify(json.loads(file.read_text()), load(file.with_name("input.png")))

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
+from PIL.PngImagePlugin import PngInfo
 
 from demo.benchmark import EDGE, INK, SLATE, WHITE, font
 from table_extract_hl import extract
@@ -80,6 +81,22 @@ def draw_grid(pen, rectangle, shape, reference=None):
         pen.rectangle(
             (x[j], y[i], x[j + c], y[i + r]), fill=color, outline=INK, width=3
         )
+    # In a same-shape near miss, identify the extra divider inside an annotated
+    # merge. Only ordinary slots get this outline so the predicted grid stays legible.
+    if reference and [h, w] == list(reference[:2]):
+        used = {
+            (i, j)
+            for a, b, r, c in spans
+            for i in range(a, a + r)
+            for j in range(b, b + c)
+        }
+        for a, b, r, c in sorted(true.difference(spans)):
+            if any((i, j) in used for i in range(a, a + r) for j in range(b, b + c)):
+                continue
+            for i in range(a + 1, a + r):
+                pen.line((x[b] + 1, y[i], x[b + c] - 1, y[i]), "#e45512", 7)
+            for j in range(b + 1, b + c):
+                pen.line((x[j], y[a] + 1, x[j], y[a + r] - 1), "#e45512", 7)
     pen.rectangle(rectangle, outline=INK, width=3)
 
 
@@ -98,7 +115,7 @@ def chart(data, source, all_models=False):
         if all_models
         else min(201, max(0, round(cw * source.height / source.width) - 330))
     )
-    H = start + row * (len(keys) // ncols) + 65 + extra
+    H = start + row * (len(keys) // ncols) - 12 + extra
     canvas = Image.new("RGB", (W, H), WHITE)
     g = ImageDraw.Draw(canvas)
     h, w, z = data["truth"]
@@ -124,7 +141,7 @@ def chart(data, source, all_models=False):
         size -= 2
     text(margin - 3, 69, title, size, "strong")
     next_x = key(margin, "Correct merge", GREEN_BG)
-    next_x = key(next_x + 65, "Incorrect merge", ORANGE_BG)
+    next_x = key(next_x + 65, "Merge error", ORANGE_BG)
     opposite = text(
         W - margin,
         154,
@@ -197,15 +214,19 @@ def chart(data, source, all_models=False):
                 missed = n - correct
                 false_positives = len(shape[2]) - correct
                 caption = f"{correct}/{n} merges correct"
+                if n == 1:
+                    caption = (
+                        "Header merge recovered"
+                        if correct
+                        else "Missed the header merge"
+                    )
                 if false_positives:
                     caption += f"   ·   {false_positives} extra"
-                elif missed:
+                elif missed and n != 1:
                     caption += f"   ·   {missed} missed"
-                elif not result["exact"]:
+                elif shape[:2] != [h, w]:
                     caption += "   ·   wrong shape"
         text(x, top + bh + 53, caption, 41, "name", SLATE, space=cw)
-    g.line((margin, H - 81, W - margin, H - 81), EDGE, 3)
-    text(margin, H - 39, data["credit"], 35, "regular", SLATE, space=W - 2 * margin)
     return canvas
 
 
@@ -216,7 +237,15 @@ def render(base=OUT):
         verify(data, np.array(source))
         for flag in (False, True):
             output = file.with_name("all.png" if flag else "comparison.png")
-            chart(data, source, flag).save(output, optimize=True)
+            info = PngInfo()
+            info.add_itxt("Title", data["headline"])
+            info.add_itxt("Source", data["source"])
+            info.add_itxt("Description", data["credit"])
+            if data["name"][1:].isdigit() and data["name"].startswith("s"):
+                info.add_itxt(
+                    "License", "https://github.com/IBM/SynthTabNet/blob/main/LICENSE.md"
+                )
+            chart(data, source, flag).save(output, optimize=True, pnginfo=info)
         print(file.parent.name, "checked", flush=True)
 
 
