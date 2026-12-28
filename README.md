@@ -6,7 +6,7 @@
   <a href="demo/refined.mp4"><img width="600" src="demo/refined.gif" alt="Refined tests a possible row boundary in an observatory log. A learned correction keeps the seventh row. Three site labels each span two rows."></a>
 </p>
 
-[Watch the 32-second MP4](demo/refined.mp4) · [Decision diagram](demo/refined-cut.png) · [Readable Python](docs/readable_refined.py) · [How it works](docs/refined.md) · [Measurements](docs/follow-up.md)
+[Watch the 32-second MP4](demo/refined.mp4) · [Decision diagram](demo/refined-cut.png) · [Readable Python](docs/readable_refined.py) · [How it works](docs/refined.md) · [Model comparisons](docs/comparison.md)
 
 Each predictor takes **one cropped grayscale table**. It estimates orientation and cell boundaries and returns a logical grid. It leaves the text empty. Page detection, OCR and header classification are outside this task.
 
@@ -76,7 +76,9 @@ We tested all four programs on the same fresh crops after freezing the two new o
 
 Most of the improvement came from scientific tables without merges. The new experiment used separate PubTabNet training papers. The illustrated examples are favorable cases. Scans, broken rules and borderless spans remain hard. A heading beside a blank cell can look identical to a merged heading.
 
-[Compare with TableFormer on five samples, including speed and partial scores](docs/follow-up.md) · [Original study on 2,798 separate crops](docs/results.md)
+**How fast?** On 64 earlier crops, Refined processed 16.43 tables per second on one Xeon Platinum 8468 core. SLANet Plus ONNX processed 11.42 on that same core. English mobile SLANet was slower and recovered 78.91% of PubTabNet grids. The relative results change with document style and hardware.
+
+[Compare with TinyLens, SLANet, TATR and TableFormer on five samples](docs/comparison.md) · [TableFormer and timing protocol](docs/follow-up.md) · [Original study on 2,798 separate crops](docs/results.md)
 
 Run the checks with `uv run --extra images python -m unittest discover -s tests -v`. [Rebuild the demo](demo/README.md) separately.
 
