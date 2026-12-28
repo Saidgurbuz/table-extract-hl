@@ -1,6 +1,6 @@
 # What the measurements cover
 
-These are **local measurements on sampled crops**. They describe the two files distributed here. They are separate from official benchmark leaderboards and published paper scores. This repository ships inference code and an original example. It does not distribute the study images, annotations, training pipeline or evaluation harness. The checks here verify inference and byte counts. They cannot reproduce the benchmark from scratch.
+These are **local measurements on sampled crops** for the first two programs, Small and Table. See the [follow-up study](follow-up.md) for all four on new images. These studies are separate from official benchmark leaderboards and published paper scores. This repository ships inference code and original examples. It does not distribute the study images, annotations, training pipeline or evaluation harness. The checks here verify inference and byte counts. They cannot reproduce the benchmark from scratch.
 
 ## Matching the whole grid
 

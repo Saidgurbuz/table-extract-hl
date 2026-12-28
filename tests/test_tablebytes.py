@@ -7,23 +7,34 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 
-from docs import readable, readable_16k
+from docs import readable, readable_16k, readable_gap, readable_refined
 from tablebytes import Layout, extract, extract_with_frame, load
+from tablebytes.extract import MODELS
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = ROOT / "examples/ferry.png"
 EXPECTED = (6, 5, ((0, 0, 2, 1), (0, 1, 1, 2), (0, 3, 1, 2)))
+REFERENCES = {
+    "small": readable,
+    "table": readable_16k,
+    "gap": readable_gap,
+    "refined": readable_refined,
+}
+SIZES = {"small": 997, "table": 15898, "gap": 996, "refined": 15904}
 
 
 class TestTableBytes(unittest.TestCase):
     def test_size(self):
-        for name, budget in [("small", 997), ("table", 15898)]:
+        self.assertEqual(set(MODELS), set(SIZES))
+        self.assertEqual(set(MODELS), set(REFERENCES))
+        for name, budget in SIZES.items():
             data = (ROOT / "tablebytes" / f"{name}.py").read_bytes()
             self.assertEqual(len(data), budget)
+            self.assertTrue(all(b == 10 or 32 <= b <= 126 for b in data))
 
     def test_ferry(self):
         original = load(IMAGE)
-        for model in ("small", "table"):
+        for model in MODELS:
             for turn in (0, 1):
                 gray = np.rot90(original, turn)
                 with self.subTest(model=model, turn=turn):
@@ -38,23 +49,37 @@ class TestTableBytes(unittest.TestCase):
                     self.assertEqual(len(html.findall(".//td")), 27)
                     self.assertEqual(html[0][0].get("rowspan"), "2")
                     self.assertEqual(html[0][1].get("colspan"), "2")
-                    program = readable if model == "small" else readable_16k
+                    program = REFERENCES[model]
                     self.assertEqual(Layout.parse(program.predict(gray)), layout)
 
     def test_readable_versions_on_incomplete_rules(self):
         gray = load(IMAGE)
-        for crop in (gray[30:, 49:-57], gray[20:-10:2, 20:-10:2], np.full((12, 26), 255, "B")):
-            for model, module in [("small", readable), ("table", readable_16k)]:
+        for crop in (
+            gray[30:, 49:-57],
+            gray[20:-10:2, 20:-10:2],
+            np.full((12, 26), 255, "B"),
+        ):
+            for model, module in REFERENCES.items():
                 with self.subTest(model=model, shape=crop.shape):
-                    self.assertEqual(Layout.parse(module.predict(crop)), extract(crop, model))
+                    self.assertEqual(
+                        Layout.parse(module.predict(crop)), extract(crop, model)
+                    )
+
+    def test_default_is_stable(self):
+        gray = load(IMAGE)
+        self.assertEqual(extract(gray), extract(gray, "table"))
 
     def test_cli(self):
-        result = subprocess.check_output(
-            [sys.executable, "-m", "tablebytes", str(IMAGE), "--model", "small"],
-            cwd=ROOT,
-            text=True,
-        )
-        self.assertEqual(Layout.from_dict(json.loads(result)).structure, EXPECTED)
+        for model in MODELS:
+            with self.subTest(model=model):
+                result = subprocess.check_output(
+                    [sys.executable, "-m", "tablebytes", str(IMAGE), "--model", model],
+                    cwd=ROOT,
+                    text=True,
+                )
+                self.assertEqual(
+                    Layout.from_dict(json.loads(result)).structure, EXPECTED
+                )
 
     def test_bad_inputs(self):
         for shape, dtype in [((1, 0), "u1"), ((2, 3, 3), "u1"), ((20, 20), "f4")]:

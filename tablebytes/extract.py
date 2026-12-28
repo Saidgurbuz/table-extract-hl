@@ -1,7 +1,7 @@
 """Turn a grayscale crop into JSON, HTML, OTSL or a Docling TableData dictionary.
 
 Pass a uint8 matrix to extract, or .npy files to the CLI, with only NumPy
-installed. Other image files use Pillow for decoding. The two complete,
+installed. Other image files use Pillow for decoding. The complete,
 byte-budgeted algorithms are standalone modules. This wrapper handles I/O.
 """
 
@@ -19,7 +19,7 @@ if __package__:
 else:
     from layout import Layout
 
-MODELS = ("table", "small")
+MODELS = ("table", "small", "refined", "gap")
 FORMATS = ("json", "html", "otsl", "docling")
 
 
@@ -56,12 +56,12 @@ def _run(gray, model, capture):
         if __package__
         else import_module(model).predict
     )
-    if capture is not None and model == "table":
+    if capture is not None and model in ("table", "refined"):
         value = predict(gray, capture)
     else:
         value = predict(gray)
     out = Layout.parse(value, gray.shape)
-    if capture is not None and model == "small":
+    if capture is not None and model in ("small", "gap"):
         capture(np.rot90(gray, out.k))
     return out
 
