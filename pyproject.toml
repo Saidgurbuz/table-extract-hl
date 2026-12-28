@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=72"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tablebytes"
+version = "0.1.0"
+description = "Table structure from cropped images with NumPy"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=2.2"]
+
+[project.optional-dependencies]
+images = ["Pillow>=10"]
+demo = ["Pillow>=10", "imageio-ffmpeg>=0.6"]
+
+[project.scripts]
+tablebytes = "tablebytes.extract:main"
+
+[tool.setuptools]
+packages = ["tablebytes"]

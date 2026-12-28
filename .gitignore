@@ -1,0 +1,11 @@
+.work/
+.venv/
+*.egg-info/
+__pycache__/
+build/
+dist/
+uv.lock
+demo/preview.png
+.env
+ferry.svg
+.DS_Store
