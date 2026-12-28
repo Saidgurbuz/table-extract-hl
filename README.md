@@ -2,13 +2,11 @@
 
 **15,904 bytes of Python turn a cropped image into rows, columns and merged cells.** The [HL 16 KB predictor](table_extract_hl/hl16k.py) combines image geometry with 255 small decision trees. The byte count includes their learned parameters. Inference runs offline with NumPy and the Python standard library.
 
-<p align="center">
-  <a href="demo/hl16k.mp4"><img width="600" src="demo/hl16k.gif" alt="HL 16 KB tests a possible row boundary in an observatory log. A learned correction keeps the seventh row. Three site labels each span two rows."></a>
-</p>
-
-[Watch the 32-second MP4](demo/hl16k.mp4) · [Decision diagram](demo/hl16k-cut.png) · [Readable Python](docs/readable_hl16k.py) · [How it works](docs/hl16k.md) · [Model comparisons](docs/comparison.md)
-
 Each predictor takes **one cropped grayscale table**. It estimates orientation and cell boundaries and returns a logical grid. It leaves the text empty. Page detection, OCR and header classification are outside this task.
+
+[![Comparison of ten table layout predictors by file size, one-core CPU latency, TEDS-S, GriTS-Top and complete grids on three datasets](demo/benchmark.png)](demo/benchmark.png)
+
+[Try it](#try-it) · [Example predictions](demo/cases/README.md) · [Readable Python](docs/readable_hl16k.py) · [How it works](docs/hl16k.md) · [Model comparisons](docs/comparison.md)
 
 ## Try it
 
@@ -66,9 +64,7 @@ Each count includes the entire predictor, imports, constants and any learned par
 
 ## Accuracy and speed
 
-[![Comparison of ten table layout predictors by file size, one-core CPU latency, TEDS-S, GriTS-Top and complete grids on three datasets](demo/benchmark.png)](demo/benchmark.png)
-
-[View individual datasets](demo/benchmark-sources.png) · [Docling results and merge F1](demo/benchmark-docling.png) · [All five metrics](docs/metrics.md) · [CSV](docs/comparison.csv)
+[Overall comparison](demo/benchmark.png) · [Individual datasets](demo/benchmark-sources.png) · [Docling results and merge F1](demo/benchmark-docling.png) · [All five metrics](docs/metrics.md) · [CSV](docs/comparison.csv)
 
 **TEDS-S** compares the structure of empty HTML tables. **GriTS-Top** measures how well two grids align. Both award partial credit. **Merge F1** measures whether the predicted spans match the reference rectangles. We also report **shape** for the two counts and **exact** for the entire layout.
 
@@ -100,13 +96,6 @@ Open [demo/inspect.html](demo/inspect.html) locally in your browser after clonin
 
 The first [small predictor](table_extract_hl/hl1k_v1.py) uses four shifts to test 11 adjacent pixels. Each pass combines a mask with a shifted copy of itself. The number of positions that must agree grows from 1 to 2, 4, 8 and finally 11. This removes many short letter strokes and keeps long borders.
 
-<details>
-<summary>See the 997-byte detector on a ruled ferry timetable</summary>
-
-[![Four shifts of +1, −2, +4 and −3 test 11 contiguous pixels. The small predictor finds 27 cells in a ferry timetable.](demo/hl1k-v1.png)](demo/hl1k-v1.png)
-
-[Original animation](demo/hl1k-v1.mp4) · [Looping GIF](demo/walkthrough.gif) · [Full source image](demo/hl1k-v1-source.png) · [Method](docs/method.md)
-
-</details>
+[Ferry timetable example](demo/hl1k-v1.png) · [Full source image](demo/hl1k-v1-source.png) · [Method](docs/method.md)
 
 The project was inspired by [Jiayi Weng's experiments with small programs](https://trinkle23897.github.io/beating-neural-nets/), [Miles Cranmer's digit classifier](https://x.com/MilesCranmer/status/2137236204248764563), [the Revo3 controller](https://github.com/DavidLXu/revo3-heuristic-learning) and [life.zip](https://github.com/Open-SSI/life.zip).
