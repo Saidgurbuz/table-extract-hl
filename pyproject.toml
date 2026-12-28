@@ -3,8 +3,8 @@ requires = ["setuptools>=72"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tablebytes"
-version = "0.2.0"
+name = "table-extract-hl"
+version = "0.3.0"
 description = "Table structure from cropped images with NumPy"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,7 +15,9 @@ images = ["Pillow>=10"]
 demo = ["Pillow>=10", "imageio-ffmpeg>=0.6"]
 
 [project.scripts]
-tablebytes = "tablebytes.extract:main"
+table-extract-hl = "table_extract_hl.extract:main"
+tablebytes = "table_extract_hl.extract:main"
 
 [tool.setuptools]
-packages = ["tablebytes"]
+packages = ["table_extract_hl"]
+py-modules = ["tablebytes"]

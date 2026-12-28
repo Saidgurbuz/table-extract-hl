@@ -1,26 +1,26 @@
 # What fits in 15,904 bytes?
 
-[Run the example](../README.md#try-it) · [Readable Python](readable_refined.py) · [Counted source](../tablebytes/refined.py) · [Measurements](follow-up.md)
+[Run the example](../README.md#try-it) · [Readable Python](readable_hl16k.py) · [Counted source](../table_extract_hl/hl16k.py) · [Measurements](follow-up.md)
 
-Refined predicts a **partition**. It must find two ordered lists of cuts and decide which neighboring slots share a cell. The first decision affects every row or column. The second can be local. For example, a line through the middle of a spanning label can still be an excellent row boundary in the other columns.
+HL 16 KB predicts a **partition**. It must find two ordered lists of cuts and decide which neighboring slots share a cell. The first decision affects every row or column. The second can be local. For example, a line through the middle of a spanning label can still be an excellent row boundary in the other columns.
 
 The design puts those two decisions in small learned models. The rest is geometry. All fitting happened offline. There is no neural network, OCR, OpenCV or model download at inference.
 
 ## The byte budget
 
-| Contents of [refined.py](../tablebytes/refined.py) | Decimal bytes |
+| Contents of [hl16k.py](../table_extract_hl/hl16k.py) | Decimal bytes |
 | --- | ---: |
 | Code, imports, constants, two learned corrections and parameter reader | 11,761 |
 | Encoded numerical arrays for both tree ensembles | 4,143 |
 | **Total** | **15,904** |
 
-The budget starts with a decoded grayscale array and ends with a rotation, two arrays of cut positions and a list of spans. Python, NumPy, file decoding, training and the CLI are separate. Run `wc -c tablebytes/refined.py` to check the count. The expanded version is for reading and tracing. Both versions include their own parameters.
+The budget starts with a decoded grayscale array and ends with a rotation, two arrays of cut positions and a list of spans. Python, NumPy, file decoding, training and the CLI are separate. Run `wc -c table_extract_hl/hl16k.py` to check the count. The expanded version is for reading and tracing. Both versions include their own parameters.
 
 A depth-four symmetric tree asks the same question at every node of a given level. Store four pairs of feature IDs and thresholds plus 16 signed one-byte leaf votes. That is 24 bytes per tree, or 6,120 bytes for all 255 trees before packing. The tree scores add, so their order is free. The four tests inside a tree can also be reordered if the 16 leaf addresses are permuted accordingly. The packer explores those 24 equivalent orderings, groups similar bytes, compresses with LZMA and encodes the result as Base85 text. Only numbers are compressed. The program never executes decoded code.
 
 ## 1. Turn the crop into measurements
 
-Start at `predict` in the [readable implementation](readable_refined.py). The following function names refer to that file.
+Start at `predict` in the [readable implementation](readable_hl16k.py). The following function names refer to that file.
 
 - **Straighten and restore.** `deskew` compares the alignment of intensity changes across 24 strips in both directions. Only a sufficiently strong improvement triggers resampling. `restore` uses first and second differences to choose between smoothing, sharpening or leaving pixels alone.
 - **Find ink.** `prepare` uses an Otsu threshold and labels overlapping foreground runs on adjacent rows. Their dimensions, elongation and directional contrast help choose between upright and a clockwise quarter turn. A quantile of component heights supplies a ruler for thresholds. Filtering removes long strokes and isolated specks. A second pass looks for contrast against a dark background.
@@ -68,10 +68,10 @@ Stronger decisions keep their scores. Training used separate documents for the c
 
 ### One boundary, end to end
 
-On the [observatory drawing](../examples/observations.png), Refined examines ten row cuts and fifteen column cuts. The last horizontal candidate lies 473 pixels below the top. The 117 native tree votes sum to −2, so the native score is 4/3 × (−2) + 1 ≈ −1.67. The two matched views score −0.33 and −1.67. Their mean adds another −1.00. The cut correction adds 2.91, moving the combined score from −2.67 to **+0.24**. This cut separates the last blue and red observations. All displayed values are rounded.
+On the [observatory drawing](../examples/observations.png), HL 16 KB examines ten row cuts and fifteen column cuts. The last horizontal candidate lies 473 pixels below the top. The 117 native tree votes sum to −2, so the native score is 4/3 × (−2) + 1 ≈ −1.67. The two matched views score −0.33 and −1.67. Their mean adds another −1.00. The cut correction adds 2.91, moving the combined score from −2.67 to **+0.24**. This cut separates the last blue and red observations. All displayed values are rounded.
 
 <p align="center">
-  <a href="../demo/refined-cut.png"><img src="../demo/refined-cut.png" width="540" alt="An illustrated seventh row with the signed scores at each scale and the learned correction."></a>
+  <a href="../demo/hl16k-cut.png"><img src="../demo/hl16k-cut.png" width="540" alt="An illustrated seventh row with the signed scores at each scale and the learned correction."></a>
 </p>
 
 Given that grid, 61 vertical and 70 horizontal candidate intervals survive the first filters at native resolution. For the label “North”, the native score of 13.4 and auxiliary support of 17.4 give 30.8. This is outside the correction band. The program accepts it as a two-row span. The drawing was selected to illustrate a successful close decision. It is separate from the evaluation sets.

@@ -1,34 +1,34 @@
 import json
-from pathlib import Path
 import subprocess
 import sys
 import unittest
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import numpy as np
 
-from docs import readable, readable_16k, readable_gap, readable_refined
-from tablebytes import Layout, extract, extract_with_frame, load
-from tablebytes.extract import MODELS
+from docs import readable_hl1k, readable_hl1k_v1, readable_hl16k, readable_hl16k_v1
+from table_extract_hl import Layout, extract, extract_with_frame, load
+from table_extract_hl.extract import MODELS
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = ROOT / "examples/ferry.png"
 EXPECTED = (6, 5, ((0, 0, 2, 1), (0, 1, 1, 2), (0, 3, 1, 2)))
 REFERENCES = {
-    "small": readable,
-    "table": readable_16k,
-    "gap": readable_gap,
-    "refined": readable_refined,
+    "hl1k_v1": readable_hl1k_v1,
+    "hl16k_v1": readable_hl16k_v1,
+    "hl1k": readable_hl1k,
+    "hl16k": readable_hl16k,
 }
-SIZES = {"small": 997, "table": 15898, "gap": 996, "refined": 15904}
+SIZES = {"hl1k_v1": 997, "hl16k_v1": 15898, "hl1k": 996, "hl16k": 15904}
 
 
-class TestTableBytes(unittest.TestCase):
+class TestExtract(unittest.TestCase):
     def test_size(self):
         self.assertEqual(set(MODELS), set(SIZES))
         self.assertEqual(set(MODELS), set(REFERENCES))
         for name, budget in SIZES.items():
-            data = (ROOT / "tablebytes" / f"{name}.py").read_bytes()
+            data = (ROOT / "table_extract_hl" / f"{name}.py").read_bytes()
             self.assertEqual(len(data), budget)
             self.assertTrue(all(b == 10 or 32 <= b <= 126 for b in data))
 
@@ -61,32 +61,28 @@ class TestTableBytes(unittest.TestCase):
         ):
             for model, module in REFERENCES.items():
                 with self.subTest(model=model, shape=crop.shape):
-                    self.assertEqual(
-                        Layout.parse(module.predict(crop)), extract(crop, model)
-                    )
+                    self.assertEqual(Layout.parse(module.predict(crop)), extract(crop, model))
 
-    def test_refined_observations(self):
+    def test_hl16k_observations(self):
         gray = load(ROOT / "examples/observations.png")
-        result = extract(gray, "refined")
+        result = extract(gray, "hl16k")
         self.assertEqual(result.structure, (7, 5, ((1, 0, 2, 1), (3, 0, 2, 1), (5, 0, 2, 1))))
-        self.assertEqual(Layout.parse(readable_refined.predict(gray)), result)
+        self.assertEqual(Layout.parse(readable_hl16k.predict(gray)), result)
         self.assertEqual(len(list(result.cells())), 32)
 
-    def test_default_is_stable(self):
+    def test_default_uses_hl16k(self):
         gray = load(IMAGE)
-        self.assertEqual(extract(gray), extract(gray, "table"))
+        self.assertEqual(extract(gray), extract(gray, "hl16k"))
 
     def test_cli(self):
         for model in MODELS:
             with self.subTest(model=model):
                 result = subprocess.check_output(
-                    [sys.executable, "-m", "tablebytes", str(IMAGE), "--model", model],
+                    [sys.executable, "-m", "table_extract_hl", str(IMAGE), "--model", model],
                     cwd=ROOT,
                     text=True,
                 )
-                self.assertEqual(
-                    Layout.from_dict(json.loads(result)).structure, EXPECTED
-                )
+                self.assertEqual(Layout.from_dict(json.loads(result)).structure, EXPECTED)
 
     def test_bad_inputs(self):
         for shape, dtype in [((1, 0), "u1"), ((2, 3, 3), "u1"), ((20, 20), "f4")]:
@@ -96,3 +92,23 @@ class TestTableBytes(unittest.TestCase):
     def test_disallow_overlaps(self):
         with self.assertRaises(ValueError):
             Layout.parse((0, [0, 1, 2], [0, 1, 2], [(0, 0, 1, 2), (0, 0, 2, 1)]))
+
+    def test_previous_api_aliases(self):
+        import tablebytes
+
+        original = load(ROOT / "examples/observations.png")
+        for old, new in (
+            ("table", "hl16k_v1"),
+            ("small", "hl1k_v1"),
+            ("refined", "hl16k"),
+            ("gap", "hl1k"),
+        ):
+            self.assertEqual(tablebytes.extract(original, old), extract(original, new))
+
+    def test_verified_aggregate_input(self):
+        from demo.benchmark import read
+
+        data = read()
+        self.assertEqual(len(data), 72)
+        self.assertEqual(data["HL 16 KB", "Docling"]["exact"], "53.66")
+        self.assertEqual(data["HL 1 KB", "Equal mean"]["teds"], "82.23")

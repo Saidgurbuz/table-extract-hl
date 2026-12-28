@@ -1,8 +1,8 @@
 # How the first two predictors find cells
 
-For the current 15,904-byte predictor, start with [the detailed Refined walkthrough](refined.md).
+For the current 15,904-byte predictor, start with [the detailed HL 16 KB walkthrough](hl16k.md).
 
-[The 997-byte program](../tablebytes/small.py) and [the expanded version](readable.py) implement the same decisions. The drawing illustrates the ruled path. Remove the lines and the small program has to rely on whitespace.
+[The 997-byte program](../table_extract_hl/hl1k_v1.py) and [the expanded version](readable_hl1k_v1.py) implement the same decisions. The drawing illustrates the ruled path. Remove the lines and the small program has to rely on whitespace.
 
 ## Four shifts test eleven pixels
 
@@ -39,7 +39,7 @@ On the [ferry crop](../examples/ferry.png) the missing horizontal boundary under
 
 ## Where the extra bytes go
 
-[The larger program](../tablebytes/table.py) estimates small skew from strip projections, labels connected ink components and measures gaps and alignments. Strong frames and regular lattices can yield a direct geometric solution. On the general path it combines candidate separators at scales 1, 0.76 and 1.3. Integral images make it cheap to measure how much ink lies in any rectangle. The [readable version](readable_16k.py) includes the same parameters. Start at `predict` to see how the pieces fit together.
+[The larger program](../table_extract_hl/hl16k_v1.py) estimates small skew from strip projections, labels connected ink components and measures gaps and alignments. Strong frames and regular lattices can yield a direct geometric solution. On the general path it combines candidate separators at scales 1, 0.76 and 1.3. Integral images make it cheap to measure how much ink lies in any rectangle. The [readable version](readable_hl16k_v1.py) includes the same parameters. Start at `predict` to see how the pieces fit together.
 
 A learned scorer weighs separator evidence. A second scorer evaluates span intervals up to 35 slots long on the general path. The algorithm reconciles nonoverlapping intervals across axes using connectivity and rectangularity checks.
 
@@ -47,8 +47,8 @@ The last data block stores compressed numerical parameters for 90 separator tree
 
 ## What changed in the follow-up?
 
-**[Gap](readable_gap.py) measures line spacing separately from print height.** The spaces between lines of a wrapped paragraph and the spaces between rows are often different. Gap estimates the upper part of the gap distribution in the current table. It accepts a vertical break when the distance between active scanlines exceeds 0.67 times the 74th percentile of distances above one pixel, with a six-pixel observation added for stability. Column gutters still use a scale derived from print height. A long title can cover a perfectly useful gutter, so only the lower three quarters contribute to the text profile for columns.
+**[HL 1 KB](readable_hl1k.py) measures line spacing separately from print height.** The spaces between lines of a wrapped paragraph and the spaces between rows are often different. HL 1 KB estimates the upper part of the gap distribution in the current table. It accepts a vertical break when the distance between active scanlines exceeds 0.67 times the 74th percentile of distances above one pixel, with a six-pixel observation added for stability. Column gutters still use a scale derived from print height. A long title can cover a perfectly useful gutter, so only the lower three quarters contribute to the text profile for columns.
 
-**[Refined](readable_refined.py) asks which close decisions could change the grid.** It retains a direct path for strong frames. Otherwise it compares evidence at scales 1, 0.6 and 1.3. It measures whether text is centered over several columns, whether its left edge aligns with entries elsewhere, and whether the neighboring cells support the same separation. A pair of bounded linear corrections revisits cuts and intervals with weak scores. For instance, several plausible merges beginning in the same row can support a shared header.
+**[HL 16 KB](readable_hl16k.py) asks which close decisions could change the grid.** It retains a direct path for strong frames. Otherwise it compares evidence at scales 1, 0.6 and 1.3. It measures whether text is centered over several columns, whether its left edge aligns with entries elsewhere, and whether the neighboring cells support the same separation. A pair of bounded linear corrections revisits cuts and intervals with weak scores. For instance, several plausible merges beginning in the same row can support a shared header.
 
 The file includes 117 separator trees and 138 interval trees. A tree's four tests can be reordered in 24 ways if the leaf addresses change with them. That freedom makes the same numbers easier to compress while leaving every vote unchanged. Of the 15,904 source bytes, 4,143 encode the two integer tables. The rest includes the decoder, image operations, linear coefficients and geometric checks. The [new measurements](follow-up.md) show which improvements transferred.

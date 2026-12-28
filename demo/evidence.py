@@ -5,14 +5,14 @@ import sys
 
 import numpy as np
 
-from docs import readable_refined as model
-from tablebytes import Layout, extract_with_frame, load
+from docs import readable_hl16k as model
+from table_extract_hl import Layout, extract_with_frame, load
 
 
 class Evidence:
     def __init__(self):
         self.image = load("examples/observations.png")
-        self.prediction, self.frame = extract_with_frame(self.image, model="refined")
+        self.prediction, self.frame = extract_with_frame(self.image, model="hl16k")
         self.cuts = []
         self.spans = []
         self.views = []

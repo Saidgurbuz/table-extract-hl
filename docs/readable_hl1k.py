@@ -1,4 +1,4 @@
-"""Expanded small.py. The tests compare predictions on the included drawing."""
+"""Expanded version of hl1k.py. Pixel edges as well as spans are tested."""
 
 import numpy as np
 
@@ -14,7 +14,7 @@ def predict(gray):
 
     turn = -int(projection_variation(darkness) > projection_variation(darkness.T))
     image = np.rot90(darkness, turn)
-    ink = image > 90
+    ink = image > 75
 
     def eleven(mask, axis):
         """All eleven neighbors at offsets from -5 to +5 must be active.
@@ -32,33 +32,42 @@ def predict(gray):
         return eleven(~eleven(ink, axis), axis)
 
     text = ink & short(0) & short(1)
-    changes = np.where(np.diff(np.r_[0, text.mean(1) > 0.02, 0]))[0]
-    heights = np.diff(changes)[::2]
-    scale = np.clip(np.percentile(np.r_[9, heights], 75), 5, 17)
 
-    def cuts(body, a, amount, distance):
+    def cuts(body, a, amount, column_scale):
         active = np.where(body.mean(1) > amount)[0]
-        gap = np.diff(active) > scale * distance + 3
-        whitespace = ((active[1:] + active[:-1] + 1) // 2)[gap]
-        edge = eleven(abs(a - np.roll(a, 1, 0)) > 8, 1)
-        line = np.where(edge.mean(1) > 0.29)[0]
+        lengths = np.diff(active)
+        # Active scanlines divided by their number of contiguous runs.
+        # Reuse this height when searching for vertical whitespace.
+        scale = column_scale or np.clip(len(active) / (1 + np.sum(lengths > 1)), 5, 17)
+        if column_scale:
+            threshold = scale * 0.8 + 2
+        else:
+            # The distribution of gaps in this table sets the row threshold.
+            # A six-pixel pseudo-observation covers the no-gap case.
+            threshold = np.percentile(np.r_[6, lengths[lengths > 1]], 74) * 0.67
+        whitespace = (active[1:] - lengths // 2)[lengths > threshold]
+        edge = eleven(abs(a - np.roll(a, 1, 0)) > (column_scale or 9), 1)
+        line = np.where(edge.mean(1) > 0.31)[0]
         line = line[np.diff(np.r_[-scale, line]) > scale * 0.8]
         extent = np.r_[active, line]
         if len(line):
-            line = line[(line > extent.min() + scale * 0.9) & (line < extent.max() - scale * 0.9)]
+            line = line[(line > extent.min() + scale) & (line < extent.max() - scale)]
         if len(line) * 4 > len(whitespace) + 2:
             # Check three scanlines to tolerate borders interrupted at junctions.
-            return np.r_[0, line, len(a)], edge[line] | edge[line + 1] | edge[line + 2]
-        return np.r_[0, whitespace, len(a)], edge[:0]
+            return scale, (
+                np.r_[0, line, len(a)],
+                edge[line] | edge[line + 1] | edge[line + 2],
+            )
+        return scale, (np.r_[0, whitespace, len(a)], edge[:0])
 
-    y, horizontal = cuts(text, image, 0.013, 0.35)
-    x, vertical = cuts(text[len(text) // 4 :].T, image.T, 0.002, 0.9)
+    scale, (y, horizontal) = cuts(text, image, text.mean() * 0.3, 0)
+    _, (x, vertical) = cuts(text[len(text) // 4 :].T, image.T, 0.002, scale)
     # The extra last row and column stay singletons. Each other index
     # represents a grid slot, and a missing border unites two labels.
     labels = np.arange(len(y) * len(x)).reshape(len(y), -1)
     for view, lines, cross in ((labels, horizontal, x), (labels.T, vertical, y)):
         lengths = np.add.reduceat(lines, cross[:-1], 1)
-        for i, j in zip(*np.where(lengths < np.diff(cross) * 0.08)):
+        for i, j in zip(*np.where(lengths < np.diff(cross) * 0.1)):
             view[view == view[i + 1, j]] = view[i, j]
 
     spans = []

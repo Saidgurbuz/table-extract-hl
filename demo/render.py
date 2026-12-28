@@ -9,8 +9,8 @@ from PIL import Image, ImageDraw, ImageFont
 import imageio_ffmpeg
 import numpy as np
 
-from tablebytes import extract, load
-from tablebytes import small
+from table_extract_hl import extract, load
+from table_extract_hl import hl1k_v1 as small
 
 S = 1200
 FPS = 24
@@ -27,10 +27,10 @@ OUT = Path("demo")
 X, Y = 120, 355
 
 gray = load("examples/ferry.png")
-layout = extract(gray, "small")
+layout = extract(gray, "hl1k_v1")
 assert layout.structure == (6, 5, ((0, 0, 2, 1), (0, 1, 1, 2), (0, 3, 1, 2)))
 assert layout.k == 0
-assert layout.structure == extract(gray, "table").structure
+assert layout.structure == extract(gray, "hl16k_v1").structure
 W, H = gray.shape[::-1]
 raw = Image.fromarray(gray).convert("RGB")
 source = Path(small.__file__).read_text().splitlines()
@@ -125,7 +125,7 @@ def base():
         ((122, 84, 143, 104), TEAL),
     ]:
         d.rounded_rectangle(box, 4, color)
-    label(im, (165, 79), "TableBytes", 48, INK, "bold")
+    label(im, (165, 79), "HL 1 KB  /  v1", 48, INK, "bold")
     label(im, (1128, 80), "997 bytes  /  NumPy", 34, TEAL, "code", "rm")
     d.line((72, 140, 1128, 140), GRAY, 2)
     return im
@@ -332,7 +332,7 @@ def main():
         "yuv420p",
         "-movflags",
         "+faststart",
-        str(OUT / "tablebytes.mp4"),
+        str(OUT / "hl1k-v1.mp4"),
     ]
     frames = []
     colors = palette()

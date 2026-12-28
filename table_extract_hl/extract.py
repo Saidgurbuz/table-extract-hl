@@ -6,10 +6,10 @@ byte-budgeted algorithms are standalone modules. This wrapper handles I/O.
 """
 
 import argparse
+import json
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from importlib import import_module
-import json
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +19,14 @@ if __package__:
 else:
     from layout import Layout
 
-MODELS = ("table", "small", "refined", "gap")
+MODELS = ("hl16k", "hl1k", "hl16k_v1", "hl1k_v1")
+ALIASES = {"table": "hl16k_v1", "small": "hl1k_v1", "refined": "hl16k", "gap": "hl1k"}
+
+
+def canonical_name(name):
+    return ALIASES.get(name, name)
+
+
 FORMATS = ("json", "html", "otsl", "docling")
 
 
@@ -49,6 +56,7 @@ def _run(gray, model, capture):
         or not gray.size
     ):
         raise ValueError("Pass one nonempty two-dimensional uint8 grayscale image.")
+    model = canonical_name(model)
     if model not in MODELS:
         raise ValueError(f"Expected a predictor named {MODELS}.")
     predict = (
@@ -56,22 +64,22 @@ def _run(gray, model, capture):
         if __package__
         else import_module(model).predict
     )
-    if capture is not None and model in ("table", "refined"):
+    if capture is not None and model in ("hl16k_v1", "hl16k"):
         value = predict(gray, capture)
     else:
         value = predict(gray)
     out = Layout.parse(value, gray.shape)
-    if capture is not None and model in ("small", "gap"):
+    if capture is not None and model in ("hl1k_v1", "hl1k"):
         capture(np.rot90(gray, out.k))
     return out
 
 
-def extract(gray, model="table"):
+def extract(gray, model="hl16k"):
     """Predict the logical layout of one crop. No metadata enters inference."""
     return _run(gray, model, None)
 
 
-def extract_with_frame(gray, model="table"):
+def extract_with_frame(gray, model="hl16k"):
     """Return (layout, upright_pixels) in a shared coordinate system."""
     frames = []
     layout = _run(gray, model, frames.append)
@@ -79,7 +87,7 @@ def extract_with_frame(gray, model="table"):
     return layout, frame
 
 
-def extract_batch(images, model="table", workers=1):
+def extract_batch(images, model="hl16k", workers=1):
     """Preserve input order. More than one worker uses CPU processes."""
     if workers < 1:
         raise ValueError("At least one worker is required.")
@@ -104,7 +112,7 @@ def format_layout(layout, fmt):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("input", type=Path, help="One image containing one table")
-    p.add_argument("--model", choices=MODELS, default="table")
+    p.add_argument("--model", type=canonical_name, choices=MODELS, default="hl16k")
     p.add_argument("--format", choices=FORMATS, default="json")
     p.add_argument("-o", "--output", type=Path, help="Write layout here. The default is stdout.")
     p.add_argument(

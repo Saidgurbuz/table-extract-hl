@@ -1,4 +1,4 @@
-"""Render the Refined walkthrough from an instrumented run on an original crop."""
+"""Render the HL 16 KB walkthrough from an instrumented run on an original crop."""
 
 import subprocess
 import sys
@@ -86,7 +86,7 @@ def shell():
         draw.rounded_rectangle((80, 62 + i * 22, 103, 79 + i * 22), 4, BLUE)
         draw.rounded_rectangle((139, 62 + i * 22, 162, 79 + i * 22), 4, BLUE)
     draw.rounded_rectangle((110, 62, 132, 123), 4, TEAL)
-    label(im, 188, 88, "Refined", 64, NAVY, "bold")
+    label(im, 188, 88, "HL 16 KB", 64, NAVY, "bold")
     label(im, 1362, 95, "15,904 bytes  /  NumPy", 42, BLUE, "mono", "rm")
     draw.line((80, 165, 1360, 165), "#d6dfea", 3)
     draw.rectangle((0, 1090, S, S), NAVY)
@@ -418,12 +418,12 @@ def diagram():
         label(im, x, 1535, name, 50, shade, "bold")
         label(im, x, 1630, f"{n:+.2f}", 82, shade, "mono")
     label(im, 86, 1760, "The correction moves this score above zero.", 49, WHITE)
-    im.save(OUT / "refined-cut.png")
+    im.save(OUT / "hl16k-cut.png")
 
 
 def main():
     diagram()
-    render(2).save(OUT / "refined.png")
+    render(2).save(OUT / "hl16k.png")
     times = (0.8, 2, 4.5, 7.95, 10.5, 12.5, 15, 17.5, 19.45, 22, 26.6, 28.8)
     if "preview" in sys.argv:
         sheet = Image.new("RGB", (1500, 2000))
@@ -461,7 +461,7 @@ def main():
         "yuv420p",
         "-movflags",
         "+faststart",
-        str(OUT / "refined.mp4"),
+        str(OUT / "hl16k.mp4"),
     ]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
         for i in range(FPS * LENGTH):
@@ -473,7 +473,7 @@ def main():
         proc.stdin.close()
         assert proc.wait() == 0
     frames[0].save(
-        OUT / "refined.gif",
+        OUT / "hl16k.gif",
         save_all=True,
         append_images=frames[1:],
         loop=0,

@@ -7,7 +7,7 @@ from textwrap import dedent
 from tokenize import generate_tokens, NAME, NUMBER
 
 from PIL import Image, ImageDraw
-from tablebytes import small
+from table_extract_hl import hl1k_v1 as small
 from demo.render import BASE, INK, MUTED, FIRE, TEAL, OUT, raw, empty, layout, font
 
 CODE = Path(small.__file__).read_bytes()
@@ -73,7 +73,7 @@ def masthead(im, dark=False):
         ((150, 95, 175, 118), b),
     ]:
         d.rounded_rectangle(rect, 5, color)
-    text(im, 204, 88, "TableBytes", 60, BASE if dark else INK, "bold")
+    text(im, 204, 88, "HL 1 KB  /  v1", 60, BASE if dark else INK, "bold")
     text(im, im.width - 90, 91, "Python + NumPy   /   997 bytes", 42, b, "code", "rm")
 
 
@@ -94,7 +94,7 @@ def mechanism():
     text(im, 90, 972, "Four shifts test 11 pixels", 70, BASE, "bold")
     text(im, 92, 1051, "Keep an edge if 11 adjacent pixels agree.", 47, ICE)
     syntax(im, 94, 1164, excerpt, 46, 68)
-    text(im, 94, 1380, "small.py    /    R = numpy.roll", 36, ICE, "code")
+    text(im, 94, 1380, "hl1k_v1.py    /    R = numpy.roll", 36, ICE, "code")
     lo = hi = 0
     for row, shift in enumerate(shifts):
         old = lo, hi
@@ -110,7 +110,7 @@ def mechanism():
         text(im, 1830, y, f"{hi - lo + 1} px", 37, BASE, "code", "rm")
     assert (lo, hi) == (-5, 5)
     text(im, 1495, 1380, "Orange marks new positions", 36, ICE, "body", "mm")
-    im.save(OUT / "tablebytes-997.png")
+    im.save(OUT / "hl1k-v1.png")
 
 
 def full_source():
@@ -121,9 +121,9 @@ def full_source():
     d.line((90, 315, 2070, 315), "#47617b", 3)
     syntax(im, 90, 396, SOURCE, 35, 49)
     d.line((90, 2140, 2070, 2140), "#47617b", 3)
-    text(im, 90, 2220, "small.py", 43, AQUA, "code")
+    text(im, 90, 2220, "hl1k_v1.py", 43, AQUA, "code")
     text(im, 2070, 2220, "Full predictor  /  No fitted weights", 43, ICE, "code", "rm")
-    im.save(OUT / "small-source.png")
+    im.save(OUT / "hl1k-v1-source.png")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,8 @@
 # How does a small program compare with small neural models?
 
-**The answer depends on the tables.** Refined recovered the most complete grids in this Docling sample. English mobile SLANet recovered 606 of 768 scientific layouts, nearly twice Refined's 314. On modern document scans TableFormer Accurate led by a wide margin. All numbers below are local measurements on sampled table crops.
+[Scores by dataset](metrics.md) · [Numerical table](comparison.csv) · [Comparison image](../demo/benchmark.png)
+
+**The answer depends on the tables.** HL 16 KB recovered the most complete grids in this Docling sample. English mobile SLANet recovered 606 of 768 scientific layouts, nearly twice HL 16 KB's 314. On modern document scans TableFormer Accurate led by a wide margin. All numbers below are local measurements on sampled table crops.
 
 ## Full layout, including every merge
 
@@ -8,8 +10,8 @@ A success requires both dimensions and every merged rectangle in the correct pos
 
 | Predictor | Docling | SynthTabNet | PubTabNet | Mean of three | Historic | Modern |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Refined | 53.66 | 25.72 | 40.89 | 40.09 | 4.95 | 23.40 |
-| Gap | 33.50 | 15.60 | 36.07 | 28.39 | 0.00 | 19.86 |
+| HL 16 KB | 53.66 | 25.72 | 40.89 | 40.09 | 4.95 | 23.40 |
+| HL 1 KB | 33.50 | 15.60 | 36.07 | 28.39 | 0.00 | 19.86 |
 | SLANet Plus · ONNX | 31.28 | 6.29 | 73.83 | 37.13 | 8.91 | 34.04 |
 | SLANet English mobile | 40.33 | 6.29 | 78.91 | 41.84 | 7.43 | 40.43 |
 | SLANet | 33.74 | 5.75 | 72.01 | 37.17 | 8.91 | 31.21 |
@@ -25,7 +27,7 @@ A success requires both dimensions and every merged rectangle in the correct pos
 
 Every method starts from the same grayscale crop. Docling contains 399 sideways inputs. Neural methods in the table receive the first 15,898-byte predictor's estimated quarter turn on Docling only. The other four sources use unchanged crops. No model sees the true angle, dataset name, text, PDF tokens or answer boxes. The compact programs choose their own rotation.
 
-**Uncertainty.** With 3,000 paired document-group resamples, Refined's three-source mean minus the English mobile model's was −1.75 percentage points, with a 95% interval from −3.70 to +0.25. Its difference against SLANet Plus ONNX was +2.96 points [1.02, 4.85]. Against TableFormer Accurate it was +0.85 [−1.15, 2.82]. The first and last comparisons are inconclusive. These intervals describe sampling within the observed source mixture. They do not address changes in publisher, renderer or labeling practice.
+**Uncertainty.** With 3,000 paired document-group resamples, HL 16 KB's three-source mean minus the English mobile model's was −1.75 percentage points, with a 95% interval from −3.70 to +0.25. Its difference against SLANet Plus ONNX was +2.96 points [1.02, 4.85]. Against TableFormer Accurate it was +0.85 [−1.15, 2.82]. The first and last comparisons are inconclusive. These intervals describe sampling within the observed source mixture. They do not address changes in publisher, renderer or labeling practice.
 
 ## Which borders are visible?
 
@@ -33,8 +35,8 @@ After the original evaluation we classified Docling inputs by a simple fixed ima
 
 | Predictor | Neither · 127 | One axis · 632 | Both axes · 456 | Merge F1 on zero or one axis |
 | --- | ---: | ---: | ---: | ---: |
-| Refined | 45.67 | 45.57 | 67.11 | 49.54 |
-| Gap | 16.54 | 24.21 | 51.10 | 10.13 |
+| HL 16 KB | 45.67 | 45.57 | 67.11 | 49.54 |
+| HL 1 KB | 16.54 | 24.21 | 51.10 | 10.13 |
 | SLANet Plus · ONNX | 22.83 | 31.96 | 32.68 | 30.38 |
 | SLANet English mobile | 24.41 | 38.61 | 47.15 | 37.84 |
 | TinyLens Small | 15.75 | 26.90 | 35.31 | 29.82 |
@@ -42,7 +44,7 @@ After the original evaluation we classified Docling inputs by a simple fixed ima
 | TATR v1.1-all | 37.80 | 44.46 | 46.93 | 49.76 |
 | TableFormer Accurate | 37.80 | 46.52 | 55.92 | 39.19 |
 
-The 996-byte program gets most of its merge evidence from missing segments of otherwise visible rules. When neither axis had sustained lines it recovered 21 of 127 complete grids and had zero merge F1. Refined recovered 58. With zero or one axis, Refined and TableFormer Accurate recovered 346 and 342 of the same 759 grids. Their four-table difference is too small to support a claim about general superiority.
+The 996-byte program gets most of its merge evidence from missing segments of otherwise visible rules. When neither axis had sustained lines it recovered 21 of 127 complete grids and had zero merge F1. HL 16 KB recovered 58. With zero or one axis, HL 16 KB and TableFormer Accurate recovered 346 and 342 of the same 759 grids. Their four-table difference is too small to support a claim about general superiority.
 
 ## How close were the near misses?
 
@@ -50,8 +52,8 @@ This table gives Docling results with partial credit. Only the raw exact column 
 
 | Predictor | Raw exact | Assisted exact | Shape | GriTS-Top | TEDS | Merge F1 | Invalid |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Refined | 53.66 | 53.66 | 70.86 | 93.67 | 92.02 | 59.94 | 0 |
-| Gap | 33.50 | 33.50 | 51.60 | 85.01 | 81.08 | 42.13 | 0 |
+| HL 16 KB | 53.66 | 53.66 | 70.86 | 93.67 | 92.02 | 59.94 | 0 |
+| HL 1 KB | 33.50 | 33.50 | 51.60 | 85.01 | 81.08 | 42.13 | 0 |
 | SLANet Plus · ONNX | 20.66 | 31.28 | 50.86 | 83.99 | 82.19 | 30.41 | 73 |
 | SLANet English mobile | 26.58 | 40.33 | 62.14 | 85.83 | 84.14 | 39.17 | 87 |
 | SLANet | 21.98 | 33.74 | 50.86 | 81.65 | 79.80 | 30.54 | 91 |
@@ -63,7 +65,7 @@ This table gives Docling results with partial credit. Only the raw exact column 
 | TableFormer Accurate | 33.74 | 49.14 | 77.78 | 93.41 | 91.88 | 51.83 | 0 |
 | TableFormer V2 preview | 20.41 | 30.21 | 43.37 | 90.08 | 87.76 | 21.96 | 0 |
 
-TATR had higher average topology similarity on Docling than Refined, even with fewer perfect tables. TableFormer Accurate got the dimensions right more often. A downstream system that can tolerate a single misplaced merge might choose differently.
+TATR had higher average topology similarity on Docling than HL 16 KB, even with fewer perfect tables. TableFormer Accurate got the dimensions right more often. A downstream system that can tolerate a single misplaced merge might choose differently.
 
 ## One CPU core and eight CPU cores
 
@@ -71,8 +73,8 @@ We used 64 earlier in-memory grayscale crops, 32 Docling and 32 SynthTabNet, on 
 
 | Predictor | File bytes | 1 core p50 ms | 1 core p95 ms | 8 threads p50 ms | 8 workers, tables/s | 8 threads B8, tables/s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Refined | 15,904 | 51.64 | 150.37 | — | 107.68 | — |
-| Gap | 996 | 2.54 | 9.90 | — | 1,769.18 | — |
+| HL 16 KB | 15,904 | 51.64 | 150.37 | — | 107.68 | — |
+| HL 1 KB | 996 | 2.54 | 9.90 | — | 1,769.18 | — |
 | SLANet Plus · ONNX | 7,758,305 | 85.27 | 137.70 | 35.96 | 81.44 | 32.90 |
 | SLANet English mobile | 7,704,409 | 238.30 | 242.80 | 125.39 | 32.44 | 20.86 |
 | SLANet | 7,666,515 | 328.00 | 862.34 | 289.29 | 18.11 | 2.97 |
@@ -87,14 +89,14 @@ We used 64 earlier in-memory grayscale crops, 32 Docling and 32 SynthTabNet, on 
 
 **Same-core check.** In a second run, we alternated the order of four methods on every crop over four passes on one pinned physical core. Each of the 1,024 returned grids or failures matched the main run. The table gives throughput over total prediction time. The 95% intervals resample the 64 inputs in pairs across methods, keeping all four repeats together.
 
-| Method | Median | p95 | Tables/s | Refined throughput divided by this method's |
+| Method | Median | p95 | Tables/s | HL 16 KB throughput divided by this method's |
 |---|---:|---:|---:|---:|
-| Gap | 3.20 ms | 11.01 ms | 237.08 | 0.069× [0.064, 0.076] |
-| Refined | 51.36 ms | 139.74 ms | 16.43 | 1.00× |
+| HL 1 KB | 3.20 ms | 11.01 ms | 237.08 | 0.069× [0.064, 0.076] |
+| HL 16 KB | 51.36 ms | 139.74 ms | 16.43 | 1.00× |
 | SLANet Plus ONNX | 76.73 ms | 143.85 ms | 11.42 | 1.44× [1.21, 1.74] |
 | SLANet English mobile | 238.23 ms | 242.37 ms | 4.19 | 3.92× [3.33, 4.64] |
 
-With eight threads working on **one image**, SLANet Plus ONNX was faster than one-core Refined in the main run. The throughput ratios in this table apply to one core on this particular workload.
+With eight threads working on **one image**, SLANet Plus ONNX was faster than one-core HL 16 KB in the main run. The throughput ratios in this table apply to one core on this particular workload.
 
 ## Accelerator check
 

@@ -1,4 +1,4 @@
-"""Refined in full, including both sets of integer tree parameters. Start at predict."""
+"""HL 16 KB in full, including both sets of integer tree parameters. Start at predict."""
 
 import numpy as np
 

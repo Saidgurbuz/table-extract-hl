@@ -1,16 +1,16 @@
 # Rebuild the animations
 
-## Refined · 15,904 bytes
+## HL 16 KB · 15,904 bytes
 
-[MP4](refined.mp4) · [Looping GIF](refined.gif) · [Poster](refined.png) · [Decision diagram](refined-cut.png)
+[MP4](hl16k.mp4) · [Looping GIF](hl16k.gif) · [Poster](hl16k.png) · [Decision diagram](hl16k-cut.png)
 
 The silent 32-second video shows the actual prediction on the included [observatory drawing](../examples/observations.png). From the repository root on Linux with Fontconfig, Cantarell, Source Code Pro and DejaVu Sans installed, run
 
 ```bash
-uv run --extra demo python -m demo.refined
+uv run --extra demo python -m demo.hl16k
 ```
 
-Use `uv run --extra demo python -m demo.refined preview` for a contact sheet. The optional command `uv run --extra demo python -m demo.observations` redraws the example. Font substitutions or different rasterizers may change the pixels and the resulting scores. Use the included PNG for the recorded example.
+Use `uv run --extra demo python -m demo.hl16k preview` for a contact sheet. The optional command `uv run --extra demo python -m demo.observations` redraws the example. Font substitutions or different rasterizers may change the pixels and the resulting scores. Use the included PNG for the recorded example.
 
 [Evidence collection](evidence.py) traces the readable implementation and checks its complete result against the standalone file. It records ink masks, cut proposals and scores at successive stages. Individual tree votes are recomputed from the selected leaves and checked against the scorer. The charts use native votes, with positive bars in green and negative bars in orange. The masks are enlarged for visibility. The score movement illustrates a single correction. Timing is for explanation and does not represent latency.
 
@@ -18,7 +18,7 @@ The MP4 is 1440 × 1440 at 24 fps and the GIF is 720 × 720 at 8 fps. Both are g
 
 ## First edition · 997 bytes
 
-[MP4](tablebytes.mp4) · [Looping GIF](walkthrough.gif) · [Poster](poster.png)
+[MP4](hl1k-v1.mp4) · [Looping GIF](walkthrough.gif) · [Poster](poster.png)
 
 From the repository root on Linux, with Fontconfig (`fc-match`) and the fonts below installed, run
 
@@ -35,4 +35,8 @@ The silent MP4 is 1200 × 1200 at 24 fps for 24 seconds. The GIF uses a shared p
 
 ## Shareable graphics
 
-Run `uv run --extra demo python -m demo.graphic` from the same environment to rebuild the [illustrated explanation](tablebytes-997.png) and [full predictor](small-source.png). The script reads the source of the 997-byte program, extracts the shift sequence and renders the partition returned for the ferry drawing. The full-source image uses syntax highlighting and preserves the original indentation.
+Run `uv run --extra demo python -m demo.graphic` from the same environment to rebuild the [illustrated explanation](hl1k-v1.png) and [full predictor](hl1k-v1-source.png). The script reads the source of the 997-byte program, extracts the shift sequence and renders the partition returned for the ferry drawing. The full-source image uses syntax highlighting and preserves the original indentation.
+
+## Comparison images
+
+Run `uv run --extra demo python -m demo.benchmark` from the project root to draw the [overall comparison](benchmark.png), [Docling comparison](benchmark-docling.png) and [source breakdown](benchmark-sources.png). The renderer reads the [aggregate CSV](../docs/comparison.csv) and checks the two byte counts against the standalone programs. The panels use decimal megabytes for neural model files and show scores on a 0–100 scale. See the [metric definitions](../docs/metrics.md) and [full protocol](../docs/comparison.md).

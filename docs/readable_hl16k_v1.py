@@ -1,6 +1,6 @@
 """Readable form of the 15,898-byte recognizer, with identical integer parameters.
 
-Read predict() for the overall control flow. The runnable file in tablebytes/
+Read predict() for the overall control flow. The runnable file in table_extract_hl/
 stands alone. This annotated version also runs with only NumPy and Python.
 """
 
