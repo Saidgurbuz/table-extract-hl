@@ -49,6 +49,14 @@ The tuple contains row count, column count and the non-unit cells as zero-based 
 
 To use a single source file, call `turn, y, x, spans = predict(gray)` from either module. The input must be a nonempty 2D NumPy `uint8` array with 0 black and 255 white. The turn counts counterclockwise quarter turns. The CLI reports degrees.
 
+## How do four shifts test 11 pixels?
+
+The small predictor looks for long, straight changes in brightness. Each pass combines a mask with a shifted copy of itself. The number of adjacent pixels that must agree grows from 1 to 2, 4, 8 and finally 11. That filters out many short letter strokes while keeping long table borders.
+
+[![The 997-byte predictor finds 27 cells in a ferry timetable. Four shifts of +1, −2, +4 and −3 expand the edge test to 11 contiguous pixels.](demo/tablebytes-997.png)](demo/tablebytes-997.png)
+
+[Full predictor as an image](demo/small-source.png) · [Python source](tablebytes/small.py) · [From edges to merged cells](docs/method.md)
+
 ## How often is the whole grid right?
 
 In a local study we required **both dimensions and every merged rectangle** to match. One wrong merge fails the image.
