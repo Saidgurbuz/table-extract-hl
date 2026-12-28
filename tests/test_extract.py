@@ -112,3 +112,16 @@ class TestExtract(unittest.TestCase):
         self.assertEqual(len(data), 72)
         self.assertEqual(data["HL 16 KB", "Docling"]["exact"], "53.66")
         self.assertEqual(data["HL 1 KB", "Equal mean"]["teds"], "82.23")
+
+    def test_case_figures(self):
+        import json
+
+        from demo.cases import OUT, verify
+
+        cases = sorted(OUT.glob("*/predictions.json"))
+        self.assertEqual(len(cases), 6)
+        for file in cases:
+            with self.subTest(case=file.parent.name):
+                verify(json.loads(file.read_text()), load(file.with_name("input.png")))
+                for name in ("comparison.png", "all.png"):
+                    self.assertTrue(file.with_name(name).is_file())

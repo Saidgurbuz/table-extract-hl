@@ -1,0 +1,45 @@
+drawing,variant,rows,cols,merges,HL 16 KB,HL 1 KB,TableFormer Accurate,TableFormer Fast,TableFormer V2 preview,SLANet English mobile,SLANet Plus (ONNX),TATR v1.1-all,TinyLens Small,TinyLens Base
+example-00,Grouped headings and alternating fills,9,8,8,1,1,0,0,0,1,1,1,0,1
+example-01,One rectangle spanning two axes,15,6,3,1,1,0,0,0,0,0,0,0,1
+example-02,Column groups without borders,13,5,2,1,0,1,1,1,1,0,0,0,0
+example-03,Vertically merged labels,12,9,2,1,1,1,0,0,0,0,0,1,0
+example-04,An irregular table with blanks,7,8,4,0,0,0,0,0,0,1,0,0,0
+example-05,Thin grid with a multilevel heading,7,9,4,1,1,1,1,0,1,1,1,0,1
+example-07,Tilt and scanner noise,10,6,4,0,0,0,1,0,1,1,1,1,0
+example-08,A blurred borderless table,11,6,4,0,0,0,0,0,0,1,0,0,0
+example-09,Low resolution,15,7,2,1,0,1,1,0,1,0,0,1,0
+example-10,A single column,11,1,0,1,1,1,0,1,1,1,1,0,0
+example-11,A single row,1,8,0,1,1,1,1,1,0,1,1,1,1
+sites-clean,Station log · clean,7,5,3,1,0,1,0,0,1,1,0,0,0
+sites-noise,Station log · noise,7,5,3,0,0,0,0,0,0,0,0,0,1
+sites-blur,Station log · blur,7,5,3,1,0,1,0,0,1,1,0,0,1
+sites-jpeg,Station log · jpeg,7,5,3,1,0,1,0,0,1,1,0,0,0
+sites-scan,Station log · scan,7,5,3,1,0,0,0,0,1,1,0,0,0
+regions-noise,Regional totals · noise,9,8,8,0,1,1,0,0,0,0,1,0,1
+regions-blur,Regional totals · blur,9,8,8,1,1,1,0,0,1,1,1,1,1
+regions-jpeg,Regional totals · jpeg,9,8,8,0,1,1,0,0,1,1,1,0,1
+regions-scan,Regional totals · scan,9,8,8,0,0,0,0,1,1,1,0,0,0
+scan-00,Simulated scan · ruled,14,8,4,1,0,1,1,1,1,1,1,1,0
+scan-01,Simulated scan · horizontal,15,6,4,1,0,1,1,0,1,0,1,1,1
+scan-02,Simulated scan · borderless,13,6,4,0,0,0,0,0,0,1,0,0,0
+scan-03,Simulated scan · shaded,12,6,4,0,0,0,0,0,0,0,0,0,0
+scan-04,Simulated scan · ruled,15,6,3,1,0,0,0,0,1,0,0,1,1
+scan-05,Simulated scan · horizontal,11,8,3,0,0,0,0,0,0,0,0,0,0
+scan-06,Simulated scan · borderless,14,7,3,0,0,0,0,0,0,0,0,0,0
+scan-07,Simulated scan · shaded,10,9,3,1,0,0,0,0,1,0,0,0,0
+scan-08,Simulated scan · ruled,13,6,2,1,0,0,0,0,1,0,0,0,0
+scan-09,Simulated scan · horizontal,14,7,2,1,0,0,0,0,1,1,0,0,0
+scan-10,Simulated scan · borderless,14,7,2,0,0,1,0,0,0,0,0,0,0
+scan-11,Simulated scan · shaded,15,6,2,1,0,0,0,0,0,1,0,0,0
+scan-12,Simulated scan · ruled,14,7,4,1,0,0,1,0,1,1,0,0,0
+scan-13,Simulated scan · horizontal,15,5,4,1,0,1,1,0,1,0,1,1,1
+scan-14,Simulated scan · borderless,15,8,4,0,0,1,0,0,0,0,0,0,0
+scan-15,Simulated scan · shaded,9,6,4,1,0,0,0,0,1,1,1,1,1
+scan-16,Simulated scan · ruled,11,9,3,1,0,0,0,0,0,0,0,0,0
+scan-17,Simulated scan · horizontal,9,7,3,1,0,0,0,0,0,0,0,0,0
+scan-18,Simulated scan · borderless,12,6,3,0,0,0,0,0,0,0,0,0,0
+scan-19,Simulated scan · shaded,11,6,3,0,0,0,0,0,0,1,0,0,0
+scan-20,Simulated scan · ruled,6,7,2,1,0,0,0,0,1,1,0,0,0
+scan-21,Simulated scan · horizontal,10,9,2,1,0,0,0,0,1,0,0,0,0
+scan-22,Simulated scan · borderless,15,5,2,0,0,0,0,0,0,0,0,0,0
+scan-23,Simulated scan · shaded,8,5,2,1,0,0,0,0,0,0,0,0,1

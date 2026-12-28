@@ -40,3 +40,5 @@ Run `uv run --extra demo python -m demo.graphic` from the same environment to re
 ## Comparison images
 
 Run `uv run --extra demo python -m demo.benchmark` from the project root to draw the [overall comparison](benchmark.png), [Docling comparison](benchmark-docling.png) and [source breakdown](benchmark-sources.png). The renderer reads the [aggregate CSV](../docs/comparison.csv) and checks the two byte counts against the standalone programs. The panels use decimal megabytes for neural model files and show scores on a 0–100 scale. See the [metric definitions](../docs/metrics.md) and [full protocol](../docs/comparison.md).
+
+For side-by-side predictions, see [six table comparisons](cases/README.md). Run `uv run --extra demo python -m demo.cases` to verify the inputs and rebuild the figures.
