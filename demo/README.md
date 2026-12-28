@@ -1,4 +1,22 @@
-# Rebuild the walkthrough
+# Rebuild the animations
+
+## Refined · 15,904 bytes
+
+[MP4](refined.mp4) · [Looping GIF](refined.gif) · [Poster](refined.png) · [Decision diagram](refined-cut.png)
+
+The silent 32-second video shows the actual prediction on the included [observatory drawing](../examples/observations.png). From the repository root on Linux with Fontconfig, Cantarell, Source Code Pro and DejaVu Sans installed, run
+
+```bash
+uv run --extra demo python -m demo.refined
+```
+
+Use `uv run --extra demo python -m demo.refined preview` for a contact sheet. The optional command `uv run --extra demo python -m demo.observations` redraws the example. Font substitutions or different rasterizers may change the pixels and the resulting scores. Use the included PNG for the recorded example.
+
+[Evidence collection](evidence.py) traces the readable implementation and checks its complete result against the standalone file. It records ink masks, cut proposals and scores at successive stages. Individual tree votes are recomputed from the selected leaves and checked against the scorer. The charts use native votes, with positive bars in green and negative bars in orange. The masks are enlarged for visibility. The score movement illustrates a single correction. Timing is for explanation and does not represent latency.
+
+The MP4 is 1440 × 1440 at 24 fps and the GIF is 720 × 720 at 8 fps. Both are generated from the same frames using the tools below.
+
+## First edition · 997 bytes
 
 [MP4](tablebytes.mp4) · [Looping GIF](walkthrough.gif) · [Poster](poster.png)
 

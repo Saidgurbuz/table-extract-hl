@@ -65,6 +65,13 @@ class TestTableBytes(unittest.TestCase):
                         Layout.parse(module.predict(crop)), extract(crop, model)
                     )
 
+    def test_refined_observations(self):
+        gray = load(ROOT / "examples/observations.png")
+        result = extract(gray, "refined")
+        self.assertEqual(result.structure, (7, 5, ((1, 0, 2, 1), (3, 0, 2, 1), (5, 0, 2, 1))))
+        self.assertEqual(Layout.parse(readable_refined.predict(gray)), result)
+        self.assertEqual(len(list(result.cells())), 32)
+
     def test_default_is_stable(self):
         gray = load(IMAGE)
         self.assertEqual(extract(gray), extract(gray, "table"))

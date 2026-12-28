@@ -1,4 +1,6 @@
-# How TableBytes finds cells
+# How the first two predictors find cells
+
+For the current 15,904-byte predictor, start with [the detailed Refined walkthrough](refined.md).
 
 [The 997-byte program](../tablebytes/small.py) and [the expanded version](readable.py) implement the same decisions. The drawing illustrates the ruled path. Remove the lines and the small program has to rely on whitespace.
 
